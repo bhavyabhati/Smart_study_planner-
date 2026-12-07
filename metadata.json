@@ -1,0 +1,6 @@
+{
+  "name": "AKTU StudyAI",
+  "description": "Smart BTech Study Planner & AI Tutor for AKTU students with verified 2026–2027 syllabus, unit notes, PYQs, timetables & exam prep.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /syllabus_subjects/{subjectId} {
+      allow read: if true;
+      allow write: if true;
+
+      match /units/{unitId} {
+        allow read: if true;
+        allow write: if true;
+      }
+    }
+
+    match /study_notes/{noteId} {
+      allow read: if true;
+      allow write: if true;
+    }
+
+    match /students/{userId} {
+      allow read, write: if true;
+    }
+  }
+}

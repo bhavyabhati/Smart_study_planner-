@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AKTU StudyAI — Desktop Web App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col custom-scrollbar">
+
+  <!-- TOP HEADER -->
+  <header class="sticky top-0 z-40 bg-white/95 border-b border-slate-200 shadow-sm backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md shadow-indigo-200">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <span class="font-extrabold text-lg text-slate-900 tracking-tight">AKTU <span class="text-indigo-600">StudyAI</span></span>
+          <span class="hidden md:inline-block ml-2 px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-50 text-indigo-700 border border-indigo-100">Desktop Edition</span>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav id="nav-tabs" class="hidden md:flex items-center space-x-1 font-medium text-sm">
+        <button onclick="switchTab('dashboard')" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition" data-tab="dashboard">
+          <i class="fa-solid fa-table-columns mr-1.5"></i>Dashboard
+        </button>
+        <button onclick="switchTab('syllabus')" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition" data-tab="syllabus">
+          <i class="fa-solid fa-book-open mr-1.5"></i>Syllabus
+        </button>
+        <button onclick="switchTab('notes')" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition" data-tab="notes">
+          <i class="fa-solid fa-file-lines mr-1.5"></i>Notes
+        </button>
+        <button onclick="switchTab('lectures')" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition" data-tab="lectures">
+          <i class="fa-solid fa-video mr-1.5"></i>Lectures
+        </button>
+        <button onclick="switchTab('pyqs')" class="tab-btn px-3 py-2 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition" data-tab="pyqs">
+          <i class="fa-solid fa-clock-rotate-left mr-1.5"></i>PYQs
+        </button>
+        <button id="admin-tab-btn" onclick="switchTab('admin')" class="hidden tab-btn px-3 py-2 rounded-lg text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition" data-tab="admin">
+          <i class="fa-solid fa-shield-halved mr-1.5"></i>Admin Console
+        </button>
+      </nav>
+
+      <!-- Right Header Actions -->
+      <div class="flex items-center space-x-3">
+        <a href="AKTU_StudyAI.apk" download="AKTU_StudyAI.apk" class="inline-flex items-center space-x-2 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow-sm transition">
+          <i class="fa-brands fa-android text-base"></i>
+          <span>Download Android APK</span>
+        </a>
+
+        <div id="auth-header-btn">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8">
+
+    <!-- 1. AUTH / SIGN IN VIEW -->
+    <div id="view-auth" class="max-w-md mx-auto my-8 bg-white rounded-3xl shadow-xl border border-slate-100 p-8">
+      <div class="text-center mb-6">
+        <div class="w-14 h-14 bg-indigo-50 text-indigo-600 rounded-2xl flex items-center justify-center mx-auto text-2xl mb-3 shadow-inner">
+          <i class="fa-solid fa-user-lock"></i>
+        </div>
+        <h2 id="auth-title" class="text-2xl font-bold text-slate-900">Sign In to AKTU Portal</h2>
+        <p id="auth-sub" class="text-slate-500 text-sm mt-1">Please sign in or create an account to access the curriculum</p>
+      </div>
+
+      <!-- Auth Tabs: Student Login / Admin Login / Create Account -->
+      <div class="flex border-b border-slate-200 mb-6 text-sm font-semibold">
+        <button id="auth-tab-login" onclick="setAuthMode('login')" class="flex-1 py-2.5 text-indigo-600 border-b-2 border-indigo-600 transition">Student Login</button>
+        <button id="auth-tab-admin" onclick="setAuthMode('admin')" class="flex-1 py-2.5 text-slate-500 hover:text-slate-700 transition">Admin Portal</button>
+        <button id="auth-tab-register" onclick="setAuthMode('register')" class="flex-1 py-2.5 text-slate-500 hover:text-slate-700 transition">Create Account</button>
+      </div>
+
+      <div id="auth-error" class="hidden mb-4 p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center space-x-2">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span id="auth-error-text"></span>
+      </div>
+
+      <div id="auth-success" class="hidden mb-4 p-3 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl flex items-center space-x-2">
+        <i class="fa-solid fa-circle-check"></i>
+        <span id="auth-success-text"></span>
+      </div>
+
+      <!-- Admin Warning Notice (Only shown on Admin tab) -->
+      <div id="admin-notice" class="hidden mb-4 p-3.5 bg-amber-50 border border-amber-200 rounded-2xl text-xs text-amber-800 space-y-1">
+        <div class="font-bold flex items-center space-x-1.5 text-amber-900">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Authorized Faculty Only</span>
+        </div>
+        <p>Restricted University Administrator Console. Please manually enter your official administrative credentials.</p>
+      </div>
+
+      <form id="auth-form" onsubmit="handleAuthSubmit(event)" class="space-y-4">
+        <!-- Name (for registration only) -->
+        <div id="field-name" class="hidden">
+          <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Full Name</label>
+          <input type="text" id="input-fullname" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="e.g. Bhavya Bhati">
+        </div>
+
+        <div>
+          <label id="label-email" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Email Address</label>
+          <input type="email" id="input-email" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="Enter email">
+        </div>
+
+        <div>
+          <label id="label-password" class="block text-xs font-semibold text-slate-700 uppercase mb-1">Password</label>
+          <input type="password" id="input-password" required class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-sm" placeholder="Enter password">
+        </div>
+
+        <!-- Branch & Sem (for registration only) -->
+        <div id="field-branch-sem" class="hidden grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Branch</label>
+            <select id="input-branch" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500">
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="ECE">ECE</option>
+              <option value="EE">EE</option>
+              <option value="ME">ME</option>
+              <option value="CE">CE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 uppercase mb-1">Semester</label>
+            <select id="input-semester" class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500">
+              <option value="1">Sem 1</option>
+              <option value="2">Sem 2</option>
+              <option value="3">Sem 3</option>
+              <option value="4">Sem 4</option>
+              <option value="5" selected>Sem 5</option>
+              <option value="6">Sem 6</option>
+              <option value="7">Sem 7</option>
+              <option value="8">Sem 8</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-xl shadow-md shadow-indigo-200 transition">
+          Sign In
+        </button>
+      </form>
+    </div>
+
+    <!-- 2. DASHBOARD VIEW -->
+    <div id="view-dashboard" class="hidden space-y-6">
+      <!-- Welcome Hero Banner -->
+      <div class="bg-gradient-to-r from-indigo-700 via-indigo-600 to-purple-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row justify-between items-start md:items-center gap-6">
+        <div>
+          <span class="inline-block px-3 py-1 bg-white/20 backdrop-blur rounded-full text-xs font-semibold mb-2">BTech 2026–2027 Portal</span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold" id="dash-greeting">Welcome back!</h1>
+          <p class="text-indigo-100 text-sm sm:text-base mt-1 max-w-xl">Curriculum syllabus, revision notes, video lectures, and question papers in PDF & Video formats.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="AKTU_StudyAI.apk" download="AKTU_StudyAI.apk" class="px-5 py-2.5 bg-white text-indigo-700 hover:bg-indigo-50 font-bold rounded-xl text-sm shadow transition flex items-center space-x-2">
+            <i class="fa-brands fa-android text-lg text-emerald-600"></i>
+            <span>Get Android APK</span>
+          </a>
+          <button onclick="handleLogout()" class="px-4 py-2.5 bg-red-600/80 hover:bg-red-600 text-white font-semibold rounded-xl text-sm transition flex items-center space-x-2">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+            <span>Log Out</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Stats -->
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl font-bold">📚</div>
+          <div>
+            <div class="text-2xl font-bold text-slate-800" id="stat-subjects">0</div>
+            <div class="text-xs text-slate-500 font-semibold uppercase">Subjects</div>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl font-bold">📝</div>
+          <div>
+            <div class="text-2xl font-bold text-slate-800" id="stat-notes">0</div>
+            <div class="text-xs text-slate-500 font-semibold uppercase">Notes</div>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl font-bold">🎥</div>
+          <div>
+            <div class="text-2xl font-bold text-slate-800" id="stat-lectures">0</div>
+            <div class="text-xs text-slate-500 font-semibold uppercase">Lectures</div>
+          </div>
+        </div>
+        <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl font-bold">📑</div>
+          <div>
+            <div class="text-2xl font-bold text-slate-800" id="stat-pyqs">0</div>
+            <div class="text-xs text-slate-500 font-semibold uppercase">PYQs</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Navigation Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div onclick="switchTab('syllabus')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-indigo-200 transition cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-book-open"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 group-hover:text-indigo-600 transition">Syllabus Portal</h3>
+          <p class="text-slate-500 text-xs mt-1">Official unit-wise syllabus with PDF and video playlist links.</p>
+        </div>
+
+        <div onclick="switchTab('notes')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-indigo-200 transition cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-file-pdf"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 group-hover:text-emerald-600 transition">Revision Notes</h3>
+          <p class="text-slate-500 text-xs mt-1">Subject revision notes and document PDFs.</p>
+        </div>
+
+        <div onclick="switchTab('lectures')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-indigo-200 transition cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-circle-play"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 group-hover:text-rose-600 transition">Video Lectures</h3>
+          <p class="text-slate-500 text-xs mt-1">Video lectures with companion lecture slides PDF.</p>
+        </div>
+
+        <div onclick="switchTab('pyqs')" class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm hover:shadow-md hover:border-indigo-200 transition cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-3 group-hover:scale-110 transition">
+            <i class="fa-solid fa-file-circle-check"></i>
+          </div>
+          <h3 class="font-bold text-slate-900 group-hover:text-amber-600 transition">Previous Papers</h3>
+          <p class="text-slate-500 text-xs mt-1">Question papers and step-by-step model solution PDFs.</p>
+        </div>
+      </div>
+
+      <!-- Current Subjects Preview -->
+      <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm">
+        <div class="flex justify-between items-center mb-4">
+          <h3 class="font-bold text-lg text-slate-900">Enrolled Semester Subjects</h3>
+          <button onclick="switchTab('syllabus')" class="text-indigo-600 hover:text-indigo-800 text-sm font-semibold">View Full Syllabus →</button>
+        </div>
+        <div id="dash-subjects-list" class="space-y-3">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. SYLLABUS VIEW -->
+    <div id="view-syllabus" class="hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">BTech Curriculum & Syllabus</h2>
+          <p class="text-slate-500 text-sm">Unit-wise topics with official syllabus PDF & video course links.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="syllabus-branch-filter" onchange="renderSyllabus()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700">
+            <option value="ALL">All Branches</option>
+            <option value="CSE">CSE</option>
+            <option value="IT">IT</option>
+            <option value="AI/ML">AI/ML</option>
+            <option value="ECE">ECE</option>
+            <option value="EE">EE</option>
+            <option value="ME">ME</option>
+            <option value="CE">CE</option>
+          </select>
+          <select id="syllabus-sem-filter" onchange="renderSyllabus()" class="px-3 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm font-semibold text-slate-700">
+            <option value="ALL">All Semesters</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5" selected>Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+            <option value="8">Semester 8</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="syllabus-list" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- 4. NOTES VIEW -->
+    <div id="view-notes" class="hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Study & Revision Notes</h2>
+          <p class="text-slate-500 text-sm">Subject-wise handwritten notes and summaries with PDF and Video links.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <input type="text" id="notes-search" oninput="renderNotes()" placeholder="Search notes..." class="px-3.5 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-indigo-500">
+        </div>
+      </div>
+
+      <div id="notes-list" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- 5. LECTURES VIEW -->
+    <div id="view-lectures" class="hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Video Lectures & Masterclasses</h2>
+          <p class="text-slate-500 text-sm">Curated video lectures with companion lecture slides & notes PDF.</p>
+        </div>
+      </div>
+
+      <div id="lectures-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- 6. PYQS VIEW -->
+    <div id="view-pyqs" class="hidden space-y-6">
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-900">Previous Year Question Papers</h2>
+          <p class="text-slate-500 text-sm">Official AKTU exam question papers and model solution PDFs.</p>
+        </div>
+      </div>
+
+      <div id="pyqs-list" class="space-y-4">
+        <!-- Populated by JS -->
+      </div>
+    </div>
+
+    <!-- 7. ADMIN CONSOLE VIEW -->
+    <div id="view-admin" class="hidden space-y-6">
+      <div class="bg-amber-500 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-white/20 rounded-full text-xs font-bold mb-2">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Faculty Administrator Mode</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold">Curriculum Management Console</h2>
+          <p class="text-amber-100 text-sm mt-1">Add, update, or remove syllabus, notes, lectures, and PYQs in PDF and Video format.</p>
+        </div>
+        <button onclick="handleWipeAll()" class="px-4 py-2 bg-red-700 hover:bg-red-800 text-white font-bold rounded-xl text-xs transition flex items-center space-x-1.5">
+          <i class="fa-solid fa-trash-can"></i>
+          <span>Wipe All Curriculum</span>
+        </button>
+      </div>
+
+      <!-- Admin Actions Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <button onclick="openModal('modal-add-subject')" class="p-5 bg-white border border-slate-200 hover:border-indigo-500 hover:shadow-md rounded-2xl text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition">
+            <i class="fa-solid fa-plus"></i>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm">Add Subject (PDF/Video)</h4>
+          <p class="text-xs text-slate-500 mt-1">Add course with official syllabus PDF & video course links</p>
+        </button>
+
+        <button onclick="openModal('modal-add-note')" class="p-5 bg-white border border-slate-200 hover:border-emerald-500 hover:shadow-md rounded-2xl text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition">
+            <i class="fa-solid fa-file-circle-plus"></i>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm">Add Note (PDF/Video)</h4>
+          <p class="text-xs text-slate-500 mt-1">Upload study note with PDF document & walkthrough video</p>
+        </button>
+
+        <button onclick="openModal('modal-add-lecture')" class="p-5 bg-white border border-slate-200 hover:border-rose-500 hover:shadow-md rounded-2xl text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition">
+            <i class="fa-solid fa-video"></i>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm">Add Lecture (Video/PDF)</h4>
+          <p class="text-xs text-slate-500 mt-1">Upload video lecture URL with companion notes PDF</p>
+        </button>
+
+        <button onclick="openModal('modal-add-pyq')" class="p-5 bg-white border border-slate-200 hover:border-amber-500 hover:shadow-md rounded-2xl text-left transition group">
+          <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg mb-2 group-hover:scale-110 transition">
+            <i class="fa-solid fa-file-circle-question"></i>
+          </div>
+          <h4 class="font-bold text-slate-900 text-sm">Add PYQ (Paper PDF)</h4>
+          <p class="text-xs text-slate-500 mt-1">Add exam paper with Question Paper & Solution PDFs</p>
+        </button>
+      </div>
+
+      <!-- Current Items Table for Admin -->
+      <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm space-y-6">
+        <div>
+          <h3 class="font-bold text-lg text-slate-900 mb-3">Published Curriculum Materials</h3>
+          <div id="admin-summary-list" class="space-y-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MODALS -->
+
+  <!-- 1. ADD SUBJECT MODAL -->
+  <div id="modal-add-subject" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Add New Subject (PDF & Video)</h3>
+        <button onclick="closeModal('modal-add-subject')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveSubject(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Code</label>
+          <input type="text" id="subj-code" required placeholder="e.g. KCS-501" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Name</label>
+          <input type="text" id="subj-name" required placeholder="e.g. Database Management Systems" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Branch</label>
+            <select id="subj-branch" class="w-full px-3 py-2 border rounded-xl">
+              <option value="CSE">CSE</option>
+              <option value="IT">IT</option>
+              <option value="AI/ML">AI/ML</option>
+              <option value="ECE">ECE</option>
+              <option value="EE">EE</option>
+              <option value="ME">ME</option>
+              <option value="CE">CE</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Semester</label>
+            <select id="subj-sem" class="w-full px-3 py-2 border rounded-xl">
+              <option value="1">Sem 1</option>
+              <option value="2">Sem 2</option>
+              <option value="3">Sem 3</option>
+              <option value="4">Sem 4</option>
+              <option value="5" selected>Sem 5</option>
+              <option value="6">Sem 6</option>
+              <option value="7">Sem 7</option>
+              <option value="8">Sem 8</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">📄 Official Syllabus PDF URL</label>
+          <input type="url" id="subj-pdf" placeholder="https://example.com/syllabus.pdf" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">🎥 Course Video Playlist / Intro URL</label>
+          <input type="url" id="subj-video" placeholder="https://youtube.com/playlist?list=..." class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Reference Books</label>
+          <textarea id="subj-books" rows="2" placeholder="Prescribed textbooks..." class="w-full px-3 py-2 border rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-subject')" class="px-4 py-2 border rounded-xl text-slate-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-indigo-600 text-white font-semibold rounded-xl">Save Subject</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. ADD NOTE MODAL -->
+  <div id="modal-add-note" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Add Study Note (PDF & Video)</h3>
+        <button onclick="closeModal('modal-add-note')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveNote(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Code</label>
+            <input type="text" id="note-code" required placeholder="e.g. KCS-501" class="w-full px-3 py-2 border rounded-xl">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Number</label>
+            <input type="number" id="note-unit" min="1" max="5" value="1" required class="w-full px-3 py-2 border rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Note Title</label>
+          <input type="text" id="note-title" required placeholder="e.g. Relational Algebra & ER Diagrams" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">📄 PDF Document File / URL</label>
+          <input type="url" id="note-pdf" placeholder="https://example.com/notes.pdf" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">🎥 Video Walkthrough / Explanation URL</label>
+          <input type="url" id="note-video" placeholder="https://youtube.com/watch?v=..." class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Summary Points</label>
+          <textarea id="note-summary" rows="2" placeholder="Key takeaways..." class="w-full px-3 py-2 border rounded-xl"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Detailed Content</label>
+          <textarea id="note-content" rows="3" placeholder="Full note text..." class="w-full px-3 py-2 border rounded-xl"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-note')" class="px-4 py-2 border rounded-xl text-slate-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-emerald-600 text-white font-semibold rounded-xl">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. ADD LECTURE MODAL -->
+  <div id="modal-add-lecture" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Add Video Lecture (Video & PDF)</h3>
+        <button onclick="closeModal('modal-add-lecture')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSaveLecture(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Code</label>
+            <input type="text" id="lec-code" required placeholder="e.g. KCS-501" class="w-full px-3 py-2 border rounded-xl">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Unit Number</label>
+            <input type="number" id="lec-unit" min="1" max="5" value="1" required class="w-full px-3 py-2 border rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Topic Title</label>
+          <input type="text" id="lec-title" required placeholder="e.g. Normalization 1NF to BCNF with Solved Numericals" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">🎥 Video URL (YouTube / Stream)</label>
+          <input type="url" id="lec-video" required placeholder="https://youtube.com/watch?v=..." class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">📄 Companion PDF Notes URL</label>
+          <input type="url" id="lec-pdf" placeholder="https://example.com/slides.pdf" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Faculty / Channel</label>
+            <input type="text" id="lec-channel" placeholder="e.g. Gate Smashers" class="w-full px-3 py-2 border rounded-xl">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Duration</label>
+            <input type="text" id="lec-duration" placeholder="e.g. 45 mins" class="w-full px-3 py-2 border rounded-xl">
+          </div>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-lecture')" class="px-4 py-2 border rounded-xl text-slate-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-rose-600 text-white font-semibold rounded-xl">Save Lecture</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. ADD PYQ MODAL -->
+  <div id="modal-add-pyq" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 class="font-bold text-lg text-slate-900">Add PYQ Exam Paper (PDF)</h3>
+        <button onclick="closeModal('modal-add-pyq')" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+      <form onsubmit="handleSavePyq(event)" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Code</label>
+            <input type="text" id="pyq-code" required placeholder="e.g. KCS-501" class="w-full px-3 py-2 border rounded-xl">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Year</label>
+            <input type="number" id="pyq-year" min="2018" max="2027" value="2024" required class="w-full px-3 py-2 border rounded-xl">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Question / Exam Topic</label>
+          <input type="text" id="pyq-question" required placeholder="e.g. Regular End Semester Examination 2023-2024" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">📄 Question Paper PDF URL</label>
+          <input type="url" id="pyq-pdf" placeholder="https://example.com/pyq_2024.pdf" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">📄 Model Solution PDF URL</label>
+          <input type="url" id="pyq-sol-pdf" placeholder="https://example.com/pyq_solution.pdf" class="w-full px-3 py-2 border rounded-xl">
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-add-pyq')" class="px-4 py-2 border rounded-xl text-slate-600">Cancel</button>
+          <button type="submit" class="px-5 py-2 bg-amber-600 text-white font-semibold rounded-xl">Save PYQ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // --- APP DATA STORAGE (localStorage) ---
+    const OFFICIAL_ADMIN_EMAIL = "bhavyabhati0001@gmail.com";
+    const OFFICIAL_ADMIN_PASSWORD = "Bhavya2001";
+
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem("aktu_study_store_v1");
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      // All pre-delivered content empty by default as requested!
+      return {
+        subjects: [],
+        units: [],
+        notes: [],
+        lectures: [],
+        pyqs: [],
+        users: []
+      };
+    }
+
+    function saveStore(data) {
+      localStorage.setItem("aktu_study_store_v1", JSON.stringify(data));
+      updateStats();
+    }
+
+    let store = loadStore();
+    let currentUser = null;
+    let authMode = "login"; // 'login', 'admin', 'register'
+
+    // --- AUTHENTICATION ---
+    function setAuthMode(mode) {
+      authMode = mode;
+      const title = document.getElementById("auth-title");
+      const sub = document.getElementById("auth-sub");
+      const submitBtn = document.getElementById("auth-submit-btn");
+      const fieldName = document.getElementById("field-name");
+      const fieldBranchSem = document.getElementById("field-branch-sem");
+      const adminNotice = document.getElementById("admin-notice");
+      const err = document.getElementById("auth-error");
+      const succ = document.getElementById("auth-success");
+
+      err.classList.add("hidden");
+      succ.classList.add("hidden");
+
+      // Tabs active styling
+      ["login", "admin", "register"].forEach(t => {
+        const tabEl = document.getElementById(`auth-tab-${t}`);
+        if (t === mode) {
+          tabEl.className = "flex-1 py-2.5 text-indigo-600 border-b-2 border-indigo-600 font-bold transition";
+        } else {
+          tabEl.className = "flex-1 py-2.5 text-slate-500 hover:text-slate-700 font-medium transition";
+        }
+      });
+
+      if (mode === "login") {
+        title.textContent = "Student Sign In";
+        sub.textContent = "Enter your registered student email and password";
+        submitBtn.textContent = "Sign In to Student Dashboard";
+        fieldName.classList.add("hidden");
+        fieldBranchSem.classList.add("hidden");
+        adminNotice.classList.add("hidden");
+      } else if (mode === "admin") {
+        title.textContent = "Official Administrator Portal";
+        sub.textContent = "Enter administrator credentials manually";
+        submitBtn.textContent = "Login to Admin Console";
+        fieldName.classList.add("hidden");
+        fieldBranchSem.classList.add("hidden");
+        adminNotice.classList.remove("hidden");
+      } else if (mode === "register") {
+        title.textContent = "Create New Account";
+        sub.textContent = "Register a new student account to get started";
+        submitBtn.textContent = "Create Account";
+        fieldName.classList.remove("hidden");
+        fieldBranchSem.classList.remove("hidden");
+        adminNotice.classList.add("hidden");
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const email = document.getElementById("input-email").value.trim();
+      const password = document.getElementById("input-password").value.trim();
+      const err = document.getElementById("auth-error");
+      const errText = document.getElementById("auth-error-text");
+      const succ = document.getElementById("auth-success");
+      const succText = document.getElementById("auth-success-text");
+
+      err.classList.add("hidden");
+      succ.classList.add("hidden");
+
+      if (authMode === "admin") {
+        // ADMIN LOGIN CHECK
+        if (email.toLowerCase() === OFFICIAL_ADMIN_EMAIL.toLowerCase() && password === OFFICIAL_ADMIN_PASSWORD) {
+          currentUser = {
+            fullName: "Bhavya Bhati (Admin)",
+            email: OFFICIAL_ADMIN_EMAIL,
+            isAdmin: true,
+            branch: "CSE",
+            semester: 5
+          };
+          onLoginSuccess();
+        } else {
+          errText.textContent = "Access Denied: Incorrect administrator email or password.";
+          err.classList.remove("hidden");
+        }
+      } else if (authMode === "register") {
+        // STUDENT REGISTRATION
+        const fullName = document.getElementById("input-fullname").value.trim();
+        const branch = document.getElementById("input-branch").value;
+        const semester = parseInt(document.getElementById("input-semester").value, 10);
+
+        if (!fullName) {
+          errText.textContent = "Please enter your full name.";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        if (store.users.some(u => u.email.toLowerCase() === email.toLowerCase())) {
+          errText.textContent = "An account with this email already exists.";
+          err.classList.remove("hidden");
+          return;
+        }
+
+        const newUser = {
+          id: Date.now().toString(),
+          fullName,
+          email,
+          password,
+          branch,
+          semester,
+          isAdmin: false
+        };
+
+        store.users.push(newUser);
+        saveStore(store);
+
+        succText.textContent = "Account registered successfully! Signing you in...";
+        succ.classList.remove("hidden");
+
+        currentUser = newUser;
+        setTimeout(onLoginSuccess, 600);
+      } else {
+        // STUDENT LOGIN
+        const found = store.users.find(u => u.email.toLowerCase() === email.toLowerCase() && u.password === password);
+        if (found) {
+          currentUser = found;
+          onLoginSuccess();
+        } else {
+          errText.textContent = "Invalid email or password. Please create an account first if you haven't yet.";
+          err.classList.remove("hidden");
+        }
+      }
+    }
+
+    function onLoginSuccess() {
+      document.getElementById("view-auth").classList.add("hidden");
+      document.getElementById("nav-tabs").classList.remove("hidden");
+      document.getElementById("dash-greeting").textContent = `Welcome, ${currentUser.fullName}!`;
+
+      const adminTabBtn = document.getElementById("admin-tab-btn");
+      if (currentUser.isAdmin) {
+        adminTabBtn.classList.remove("hidden");
+      } else {
+        adminTabBtn.classList.add("hidden");
+      }
+
+      document.getElementById("auth-header-btn").innerHTML = `
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-bold px-2.5 py-1 rounded-full ${currentUser.isAdmin ? 'bg-amber-100 text-amber-800' : 'bg-indigo-100 text-indigo-800'}">
+            ${currentUser.isAdmin ? 'Admin' : currentUser.branch + ' Sem ' + currentUser.semester}
+          </span>
+          <button onclick="handleLogout()" class="text-slate-400 hover:text-red-600 text-sm p-1.5" title="Log out">
+            <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          </button>
+        </div>
+      `;
+
+      updateStats();
+      if (currentUser.isAdmin) {
+        switchTab("admin");
+      } else {
+        switchTab("dashboard");
+      }
+    }
+
+    function handleLogout() {
+      currentUser = null;
+      document.getElementById("nav-tabs").classList.add("hidden");
+      document.getElementById("auth-header-btn").innerHTML = "";
+      hideAllViews();
+      document.getElementById("view-auth").classList.remove("hidden");
+      setAuthMode("login");
+    }
+
+    // --- NAVIGATION TABS ---
+    function hideAllViews() {
+      ["auth", "dashboard", "syllabus", "notes", "lectures", "pyqs", "admin"].forEach(id => {
+        const el = document.getElementById(`view-${id}`);
+        if (el) el.classList.add("hidden");
+      });
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.classList.remove("text-indigo-600", "bg-slate-100", "font-bold");
+      });
+    }
+
+    function switchTab(tabId) {
+      if (!currentUser && tabId !== "auth") {
+        tabId = "auth";
+      }
+      hideAllViews();
+      const view = document.getElementById(`view-${tabId}`);
+      if (view) view.classList.remove("hidden");
+
+      const activeBtn = document.querySelector(`[data-tab="${tabId}"]`);
+      if (activeBtn) {
+        activeBtn.classList.add("text-indigo-600", "bg-slate-100", "font-bold");
+      }
+
+      if (tabId === "dashboard") renderDashboard();
+      if (tabId === "syllabus") renderSyllabus();
+      if (tabId === "notes") renderNotes();
+      if (tabId === "lectures") renderLectures();
+      if (tabId === "pyqs") renderPyqs();
+      if (tabId === "admin") renderAdmin();
+    }
+
+    function updateStats() {
+      document.getElementById("stat-subjects").textContent = store.subjects.length;
+      document.getElementById("stat-notes").textContent = store.notes.length;
+      document.getElementById("stat-lectures").textContent = store.lectures.length;
+      document.getElementById("stat-pyqs").textContent = store.pyqs.length;
+    }
+
+    // --- MODAL UTILS ---
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    // --- RENDER VIEWS ---
+
+    // 1. Dashboard
+    function renderDashboard() {
+      const container = document.getElementById("dash-subjects-list");
+      if (store.subjects.length === 0) {
+        container.innerHTML = `
+          <div class="text-center py-8 text-slate-400">
+            <i class="fa-solid fa-folder-open text-3xl mb-2"></i>
+            <p class="font-medium text-sm">No curriculum uploaded yet.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Faculty or admin will upload syllabus, notes, lectures, and PYQs.</p>
+          </div>
+        `;
+        return;
+      }
+      container.innerHTML = store.subjects.slice(0, 4).map(s => `
+        <div class="p-4 rounded-xl border border-slate-100 hover:border-slate-200 bg-slate-50 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">${s.subjectCode}</span>
+            <h4 class="font-bold text-slate-900 mt-1">${s.subjectName}</h4>
+            <p class="text-xs text-slate-500">${s.branchCode} • Semester ${s.semester}</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            ${s.pdfUrl ? `<a href="${s.pdfUrl}" target="_blank" class="px-3 py-1.5 bg-red-600 text-white rounded-lg text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-file-pdf"></i><span>PDF</span></a>` : ''}
+            ${s.videoUrl ? `<a href="${s.videoUrl}" target="_blank" class="px-3 py-1.5 bg-indigo-600 text-white rounded-lg text-xs font-semibold flex items-center space-x-1"><i class="fa-solid fa-video"></i><span>Video</span></a>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 2. Syllabus
+    function renderSyllabus() {
+      const branch = document.getElementById("syllabus-branch-filter").value;
+      const sem = document.getElementById("syllabus-sem-filter").value;
+      const container = document.getElementById("syllabus-list");
+
+      let filtered = store.subjects;
+      if (branch !== "ALL") filtered = filtered.filter(s => s.branchCode === branch);
+      if (sem !== "ALL") filtered = filtered.filter(s => s.semester === parseInt(sem, 10));
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-12 text-center rounded-2xl border border-slate-100 shadow-sm text-slate-400">
+            <i class="fa-solid fa-book-bookmark text-4xl mb-3 text-slate-300"></i>
+            <h4 class="font-bold text-slate-700">No syllabus uploaded yet</h4>
+            <p class="text-xs text-slate-400 mt-1">The faculty administrator will add the curriculum with PDF and Video links.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(s => `
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm space-y-4">
+          <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-indigo-100 text-indigo-700">${s.subjectCode}</span>
+                <span class="text-xs font-semibold text-slate-400">${s.branchCode} • Sem ${s.semester}</span>
+              </div>
+              <h3 class="text-xl font-bold text-slate-900 mt-1">${s.subjectName}</h3>
+              ${s.referenceBooks ? `<p class="text-xs text-slate-500 mt-1"><i class="fa-solid fa-book mr-1"></i>${s.referenceBooks}</p>` : ''}
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              ${s.pdfUrl ? `<a href="${s.pdfUrl}" target="_blank" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5"><i class="fa-solid fa-file-pdf"></i><span>Official Syllabus PDF</span></a>` : ''}
+              ${s.videoUrl ? `<a href="${s.videoUrl}" target="_blank" class="px-3.5 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold shadow flex items-center space-x-1.5"><i class="fa-solid fa-video"></i><span>Video Course</span></a>` : ''}
+            </div>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 3. Notes
+    function renderNotes() {
+      const search = (document.getElementById("notes-search").value || "").toLowerCase();
+      const container = document.getElementById("notes-list");
+
+      let filtered = store.notes.filter(n =>
+        n.title.toLowerCase().includes(search) ||
+        n.subjectCode.toLowerCase().includes(search) ||
+        n.summary.toLowerCase().includes(search)
+      );
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-100 shadow-sm text-slate-400">
+            <i class="fa-solid fa-file-circle-exclamation text-4xl mb-3 text-slate-300"></i>
+            <h4 class="font-bold text-slate-700">No study notes available</h4>
+            <p class="text-xs text-slate-400 mt-1">Study notes will be uploaded by faculty or admin in PDF and video form.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = filtered.map(n => `
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">${n.subjectCode} • Unit ${n.unitNumber}</span>
+              <span class="text-xs text-slate-400">${n.author || 'Faculty'}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-lg">${n.title}</h4>
+            <p class="text-xs text-slate-500 mt-2 line-clamp-3">${n.summary || n.content}</p>
+          </div>
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-100">
+            ${n.pdfUrl ? `<a href="${n.pdfUrl}" target="_blank" class="px-3 py-1.5 bg-red-600 hover:bg-red-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1"><i class="fa-solid fa-file-pdf"></i><span>Open PDF</span></a>` : ''}
+            ${n.videoUrl ? `<a href="${n.videoUrl}" target="_blank" class="px-3 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-xs font-bold flex items-center space-x-1"><i class="fa-solid fa-video"></i><span>Watch Video</span></a>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 4. Lectures
+    function renderLectures() {
+      const container = document.getElementById("lectures-list");
+      if (store.lectures.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full bg-white p-12 text-center rounded-2xl border border-slate-100 shadow-sm text-slate-400">
+            <i class="fa-solid fa-video-slash text-4xl mb-3 text-slate-300"></i>
+            <h4 class="font-bold text-slate-700">No video lectures uploaded yet</h4>
+            <p class="text-xs text-slate-400 mt-1">Faculty lectures will appear here with companion PDF notes.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = store.lectures.map(l => `
+        <div class="bg-white rounded-2xl border border-slate-100 p-5 shadow-sm flex flex-col justify-between space-y-3">
+          <div>
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">${l.subjectCode} • Unit ${l.unitNumber}</span>
+              <span class="text-xs text-slate-400"><i class="fa-regular fa-clock mr-1"></i>${l.duration}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-base">${l.topicTitle}</h4>
+            <p class="text-xs text-slate-400 mt-1">${l.channelName || 'Academic Faculty'}</p>
+          </div>
+          <div class="flex items-center space-x-2 pt-2 border-t border-slate-100">
+            <a href="${l.videoUrl}" target="_blank" class="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl text-xs font-bold text-center flex items-center justify-center space-x-1 shadow">
+              <i class="fa-solid fa-play"></i>
+              <span>Watch Lecture</span>
+            </a>
+            ${l.pdfNotesUrl ? `<a href="${l.pdfNotesUrl}" target="_blank" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-xs font-bold flex items-center space-x-1"><i class="fa-solid fa-file-pdf text-red-500"></i><span>PDF</span></a>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 5. PYQs
+    function renderPyqs() {
+      const container = document.getElementById("pyqs-list");
+      if (store.pyqs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-12 text-center rounded-2xl border border-slate-100 shadow-sm text-slate-400">
+            <i class="fa-solid fa-file-circle-question text-4xl mb-3 text-slate-300"></i>
+            <h4 class="font-bold text-slate-700">No PYQ papers uploaded yet</h4>
+            <p class="text-xs text-slate-400 mt-1">Previous question papers & solutions will be uploaded by the administrator.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = store.pyqs.map(p => `
+        <div class="bg-white rounded-2xl border border-slate-100 p-6 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+          <div>
+            <div class="flex items-center space-x-2 mb-1">
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700">${p.subjectCode}</span>
+              <span class="text-xs font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">Year ${p.year}</span>
+            </div>
+            <h4 class="font-bold text-slate-900 text-lg">${p.questionText}</h4>
+          </div>
+          <div class="flex items-center space-x-2">
+            ${p.pdfUrl ? `<a href="${p.pdfUrl}" target="_blank" class="px-3.5 py-2 bg-red-600 hover:bg-red-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow"><i class="fa-solid fa-file-pdf"></i><span>Paper PDF</span></a>` : ''}
+            ${p.solutionPdfUrl ? `<a href="${p.solutionPdfUrl}" target="_blank" class="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center space-x-1.5 shadow"><i class="fa-solid fa-circle-check"></i><span>Solution PDF</span></a>` : ''}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    // 6. Admin Console
+    function renderAdmin() {
+      const container = document.getElementById("admin-summary-list");
+      const allItemsCount = store.subjects.length + store.notes.length + store.lectures.length + store.pyqs.length;
+
+      if (allItemsCount === 0) {
+        container.innerHTML = `
+          <div class="p-8 text-center text-slate-400">
+            <p class="text-sm font-semibold">No materials currently in curriculum store.</p>
+            <p class="text-xs mt-1">Use the buttons above to add Subjects, Notes, Lectures, or PYQs with PDF and Video links.</p>
+          </div>
+        `;
+        return;
+      }
+
+      let html = '<div class="space-y-3">';
+
+      // Subjects list in admin
+      store.subjects.forEach(s => {
+        html += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700">[SUBJECT] ${s.subjectCode}</span>
+              <h5 class="font-bold text-slate-900 text-sm mt-1">${s.subjectName}</h5>
+              <div class="flex items-center space-x-3 text-xs text-slate-500 mt-1">
+                <span>${s.branchCode} • Sem ${s.semester}</span>
+                ${s.pdfUrl ? '<span class="text-red-600 font-semibold"><i class="fa-solid fa-file-pdf mr-1"></i>Syllabus PDF</span>' : ''}
+                ${s.videoUrl ? '<span class="text-indigo-600 font-semibold"><i class="fa-solid fa-video mr-1"></i>Video Link</span>' : ''}
+              </div>
+            </div>
+            <button onclick="handleDeleteSubject('${s.id}')" class="text-red-500 hover:text-red-700 p-2"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+      });
+
+      // Notes list in admin
+      store.notes.forEach(n => {
+        html += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700">[NOTE] ${n.subjectCode} • Unit ${n.unitNumber}</span>
+              <h5 class="font-bold text-slate-900 text-sm mt-1">${n.title}</h5>
+              <div class="flex items-center space-x-3 text-xs text-slate-500 mt-1">
+                ${n.pdfUrl ? '<span class="text-red-600 font-semibold"><i class="fa-solid fa-file-pdf mr-1"></i>Note PDF</span>' : ''}
+                ${n.videoUrl ? '<span class="text-indigo-600 font-semibold"><i class="fa-solid fa-video mr-1"></i>Video Walkthrough</span>' : ''}
+              </div>
+            </div>
+            <button onclick="handleDeleteNote(${n.id})" class="text-red-500 hover:text-red-700 p-2"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+      });
+
+      // Lectures list in admin
+      store.lectures.forEach(l => {
+        html += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700">[LECTURE] ${l.subjectCode} • Unit ${l.unitNumber}</span>
+              <h5 class="font-bold text-slate-900 text-sm mt-1">${l.topicTitle}</h5>
+              <div class="flex items-center space-x-3 text-xs text-slate-500 mt-1">
+                <span class="text-rose-600 font-semibold"><i class="fa-solid fa-video mr-1"></i>Video</span>
+                ${l.pdfNotesUrl ? '<span class="text-red-600 font-semibold"><i class="fa-solid fa-file-pdf mr-1"></i>PDF Notes</span>' : ''}
+              </div>
+            </div>
+            <button onclick="handleDeleteLecture(${l.id})" class="text-red-500 hover:text-red-700 p-2"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+      });
+
+      // PYQs list in admin
+      store.pyqs.forEach(p => {
+        html += `
+          <div class="p-4 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-700">[PYQ] ${p.subjectCode} • ${p.year}</span>
+              <h5 class="font-bold text-slate-900 text-sm mt-1">${p.questionText}</h5>
+              <div class="flex items-center space-x-3 text-xs text-slate-500 mt-1">
+                ${p.pdfUrl ? '<span class="text-red-600 font-semibold"><i class="fa-solid fa-file-pdf mr-1"></i>Paper PDF</span>' : ''}
+                ${p.solutionPdfUrl ? '<span class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i>Solution PDF</span>' : ''}
+              </div>
+            </div>
+            <button onclick="handleDeletePyq(${p.id})" class="text-red-500 hover:text-red-700 p-2"><i class="fa-solid fa-trash"></i></button>
+          </div>
+        `;
+      });
+
+      html += '</div>';
+      container.innerHTML = html;
+    }
+
+    // --- ADMIN ACTION HANDLERS ---
+    function handleSaveSubject(e) {
+      e.preventDefault();
+      const code = document.getElementById("subj-code").value.trim().toUpperCase();
+      const name = document.getElementById("subj-name").value.trim();
+      const branch = document.getElementById("subj-branch").value;
+      const sem = parseInt(document.getElementById("subj-sem").value, 10);
+      const pdf = document.getElementById("subj-pdf").value.trim();
+      const video = document.getElementById("subj-video").value.trim();
+      const books = document.getElementById("subj-books").value.trim();
+
+      const newSubject = {
+        id: `SUBJ_${Date.now()}`,
+        subjectCode: code,
+        subjectName: name,
+        branchCode: branch,
+        semester: sem,
+        pdfUrl: pdf,
+        videoUrl: video,
+        referenceBooks: books
+      };
+
+      store.subjects.push(newSubject);
+      saveStore(store);
+      closeModal("modal-add-subject");
+      e.target.reset();
+      renderAdmin();
+    }
+
+    function handleDeleteSubject(id) {
+      if (confirm("Delete this subject?")) {
+        store.subjects = store.subjects.filter(s => s.id !== id);
+        saveStore(store);
+        renderAdmin();
+      }
+    }
+
+    function handleSaveNote(e) {
+      e.preventDefault();
+      const code = document.getElementById("note-code").value.trim().toUpperCase();
+      const unit = parseInt(document.getElementById("note-unit").value, 10);
+      const title = document.getElementById("note-title").value.trim();
+      const pdf = document.getElementById("note-pdf").value.trim();
+      const video = document.getElementById("note-video").value.trim();
+      const summary = document.getElementById("note-summary").value.trim();
+      const content = document.getElementById("note-content").value.trim();
+
+      const newNote = {
+        id: Date.now(),
+        subjectCode: code,
+        unitNumber: unit,
+        title,
+        pdfUrl: pdf,
+        videoUrl: video,
+        summary,
+        content,
+        author: currentUser ? currentUser.fullName : "Faculty"
+      };
+
+      store.notes.unshift(newNote);
+      saveStore(store);
+      closeModal("modal-add-note");
+      e.target.reset();
+      renderAdmin();
+    }
+
+    function handleDeleteNote(id) {
+      if (confirm("Delete this note?")) {
+        store.notes = store.notes.filter(n => n.id !== id);
+        saveStore(store);
+        renderAdmin();
+      }
+    }
+
+    function handleSaveLecture(e) {
+      e.preventDefault();
+      const code = document.getElementById("lec-code").value.trim().toUpperCase();
+      const unit = parseInt(document.getElementById("lec-unit").value, 10);
+      const title = document.getElementById("lec-title").value.trim();
+      const video = document.getElementById("lec-video").value.trim();
+      const pdf = document.getElementById("lec-pdf").value.trim();
+      const channel = document.getElementById("lec-channel").value.trim() || "Academic Faculty";
+      const duration = document.getElementById("lec-duration").value.trim() || "35 mins";
+
+      const newLecture = {
+        id: Date.now(),
+        subjectCode: code,
+        unitNumber: unit,
+        topicTitle: title,
+        videoUrl: video,
+        pdfNotesUrl: pdf,
+        channelName: channel,
+        duration
+      };
+
+      store.lectures.unshift(newLecture);
+      saveStore(store);
+      closeModal("modal-add-lecture");
+      e.target.reset();
+      renderAdmin();
+    }
+
+    function handleDeleteLecture(id) {
+      if (confirm("Delete this lecture?")) {
+        store.lectures = store.lectures.filter(l => l.id !== id);
+        saveStore(store);
+        renderAdmin();
+      }
+    }
+
+    function handleSavePyq(e) {
+      e.preventDefault();
+      const code = document.getElementById("pyq-code").value.trim().toUpperCase();
+      const year = parseInt(document.getElementById("pyq-year").value, 10);
+      const question = document.getElementById("pyq-question").value.trim();
+      const pdf = document.getElementById("pyq-pdf").value.trim();
+      const solPdf = document.getElementById("pyq-sol-pdf").value.trim();
+
+      const newPyq = {
+        id: Date.now(),
+        subjectCode: code,
+        year,
+        questionText: question,
+        pdfUrl: pdf,
+        solutionPdfUrl: solPdf
+      };
+
+      store.pyqs.unshift(newPyq);
+      saveStore(store);
+      closeModal("modal-add-pyq");
+      e.target.reset();
+      renderAdmin();
+    }
+
+    function handleDeletePyq(id) {
+      if (confirm("Delete this PYQ?")) {
+        store.pyqs = store.pyqs.filter(p => p.id !== id);
+        saveStore(store);
+        renderAdmin();
+      }
+    }
+
+    function handleWipeAll() {
+      if (confirm("⚠️ Are you sure you want to completely wipe all subjects, syllabus, notes, lectures, and PYQs?")) {
+        store.subjects = [];
+        store.units = [];
+        store.notes = [];
+        store.lectures = [];
+        store.pyqs = [];
+        saveStore(store);
+        renderAdmin();
+      }
+    }
+
+    // Initialize Auth View
+    setAuthMode("login");
+  </script>
+</body>
+</html>
